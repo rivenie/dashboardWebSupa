@@ -59,6 +59,9 @@ const DIMCAT = {
   estado: { label: "Estado", icon: "fa-circle-half-stroke", empty: "(Sin estado)" },
   atencion: { label: "Atención", icon: "fa-clipboard-check", empty: "(Sin dato)" },
   estFact: { label: "Estado de factura", icon: "fa-file-invoice", empty: "(Sin estado)" },
+  tipoOrd: { label: "Tipo de orden", icon: "fa-shapes", empty: "(Sin tipo)" },
+  facEst: { label: "Facturación", icon: "fa-file-circle-check", empty: "(Sin dato)" },
+  guia: { label: "Guía de remisión", icon: "fa-clipboard-check", empty: "(Sin dato)" },
   usuario: { label: "Usuario", icon: "fa-user", empty: "(Sin usuario)" },
   material: { label: "Tipo de material", icon: "fa-cubes", empty: "(Sin material)" },
   obra: { label: "Obra", icon: "fa-helmet-safety", empty: "(Sin obra)" },
@@ -74,8 +77,8 @@ const DIMCAT = {
   conOT: { label: "Orden de trabajo", icon: "fa-screwdriver-wrench", empty: "(Sin dato)" },
   item: { label: "Ítem", icon: "fa-box", empty: "(Sin ítem)" },
 };
-const DIMS_CMP = ["anio", "mes", "sem", "prov", "cc", "motivo", "estadoPago", "formaPago", "moneda", "estado", "atencion", "estFact", "usuario"];
-const DIMS_ENT = ["anio", "mes", "sem", "prov", "material", "obra", "jefe", "origen", "estado", "punt", "repro", "solicitante", "direccion"];
+const DIMS_CMP = ["anio", "mes", "sem", "prov", "cc", "motivo", "estadoPago", "formaPago", "moneda", "estado", "atencion", "estFact", "usuario", "tipoOrd", "facEst"];
+const DIMS_ENT = ["anio", "mes", "sem", "prov", "material", "obra", "jefe", "origen", "estado", "punt", "repro", "solicitante", "direccion", "guia"];
 const DIMS_OC = ["anio", "mes", "sem", "prov", "cc", "undNeg", "familia", "subfam", "estado", "atencion", "conOT", "moneda", "usuario", "item"];
 
 const FILES = { log: { label: "Logística y abastecimiento", icon: "fa-truck-ramp-box", excel: "Logística PERT (compras, entregas y OC)" } };
@@ -86,11 +89,11 @@ const DATASETS = {
   compras: {
     file: "log", sheet: "LOG_COMPRAS", tab: "DATA COMPRAS", engine: "cmp",
     titulo: "Compras y pagos a proveedores", icon: "fa-file-invoice-dollar", term: ["orden", "órdenes"], fechaLabel: "Fecha",
-    dims: [["prov", "main"], ["cc", "main"], ["estadoPago", "main"], ["motivo", "main"], ["mes", "main"], ["formaPago", "main"], ["moneda", "main"], ["anio", "more"], ["sem", "more"], ["estado", "more"], ["atencion", "more"], ["estFact", "more"], ["usuario", "more"]],
-    kpis: ["cmpMonto", "cmpPagado", "cmpSaldo", "cmpDias"],
+    dims: [["facEst", "main"], ["tipoOrd", "main"], ["prov", "main"], ["cc", "main"], ["estadoPago", "main"], ["mes", "main"], ["formaPago", "main"], ["moneda", "main"], ["anio", "more"], ["sem", "more"], ["estado", "more"], ["atencion", "more"], ["estFact", "more"], ["usuario", "more"]],
+    kpis: ["cmpMonto", "cmpPagado", "cmpSaldo", "cmpDias", "cmpFac", "cmpSinFac", "cmpSinFacServ", "cmpSinFacComp"],
     secs: [
       { k: "resumen", t: "Resumen", icon: "fa-gauge-high", desc: "Cuánto se comprometió, cuánto se pagó y cuánto falta pagar, mes a mes.", kpis: true,
-        items: [["cmpMes", 12, "lg"], ["cmpEstado", 6, "donut"], ["cmpMotivo", 6, "donut"], ["xHall", 12]] },
+        items: [["cmpMes", 12, "lg"], ["cmpEstado", 6, "donut"], ["cmpFactura", 5, "donut"], ["cmpFactTipo", 7], ["cmpMotivo", 6, "donut"], ["xHall", 12]] },
       { k: "proveedores", t: "Proveedores y centros de costo", icon: "fa-truck-field", desc: "A quién se compra más, a quién se le debe más y en qué centros de costo se gasta.",
         items: [["cmpProveedor", 6], ["cmpSaldoProv", 6], ["cmpCC", 6], ["cmpForma", 6], ["cmpDias", 12], ["tCmpProv", 12]] },
       { k: "detalle", t: "Detalle de compras", icon: "fa-table-list", desc: "Cada orden con su importe, pago y estado. Respeta los filtros.", items: [["tCmpDetalle", 12]] },
@@ -99,11 +102,11 @@ const DATASETS = {
   entregas: {
     file: "log", sheet: "LOG_ENTREGAS", tab: "ENTREGA A CAMPO (PLUZ + PROYECTOS)", engine: "ent",
     titulo: "Entregas a obra (PLUZ + Proyectos)", icon: "fa-truck-ramp-box", term: ["entrega", "entregas"], fechaLabel: "Fecha de vaciado",
-    dims: [["prov", "main"], ["obra", "main"], ["material", "main"], ["estado", "main"], ["mes", "main"], ["origen", "main"], ["jefe", "main"], ["anio", "more"], ["sem", "more"], ["punt", "more"], ["repro", "more"], ["solicitante", "more"], ["direccion", "more"]],
-    kpis: ["entVol", "entCosto", "entViajes", "entRetraso"],
+    dims: [["guia", "main"], ["prov", "main"], ["obra", "main"], ["material", "main"], ["estado", "main"], ["mes", "main"], ["origen", "main"], ["jefe", "main"], ["anio", "more"], ["sem", "more"], ["punt", "more"], ["repro", "more"], ["solicitante", "more"], ["direccion", "more"]],
+    kpis: ["entVol", "entCosto", "entViajes", "entRetraso", "entGuia", "entSinGuia", "entPend", "entObras"],
     secs: [
       { k: "resumen", t: "Resumen", icon: "fa-gauge-high", desc: "Volumen entregado, costo, entregas pendientes y puntualidad.", kpis: true,
-        items: [["entMes", 7], ["entEstado", 5, "donut"], ["entMaterial", 7], ["entPunt", 5, "donut"], ["xHall", 12]] },
+        items: [["entMes", 7], ["entEstado", 5, "donut"], ["entMaterial", 7], ["entGuia", 5, "donut"], ["entGuiaProv", 7], ["entPunt", 5, "donut"], ["xHall", 12]] },
       { k: "obras", t: "Obras, cuadrillas y proveedores", icon: "fa-helmet-safety", desc: "Dónde se entrega más, quién despacha y quién se retrasa.",
         items: [["entObra", 6], ["entJefe", 6], ["entProv", 6], ["entRetraso", 6], ["tEntProv", 12]] },
       { k: "detalle", t: "Control de entregas", icon: "fa-table-list", desc: "Cada entrega a obra con su estado y retraso. Respeta los filtros.", items: [["tEntDetalle", 12]] },
@@ -387,13 +390,15 @@ const ENGINE_CMP = {
       if (r.fReg && r.fecha) { dd = diasEntre(r.fecha, r.fReg); if (dd < 0 || dd > 730) dd = null; }
       r._dias = dd;
       r._pend = /^(por pagar|pago parcial)$/i.test(r.estadoPago) && r._por > 0 ? 1 : 0;
+      r.tipoOrd = /servicio/i.test(r.motivo || "") ? "Servicio" : "Compra";
+      r.facEst = !r.estFact ? "" : /falta|sin fact/i.test(r.estFact) ? "Sin factura" : /anulad/i.test(r.estFact) ? "Anulado" : "Facturada";
       r._nombre = `${r.numero} · ${trunc(r.prov, 28)}`;
       rellenarDims(r, DIMS_CMP);
     });
     return filas;
   },
   agg(rows) {
-    let imp = 0, pag = 0, por = 0, iu = 0, nu = 0, det = 0, dias = 0, nd = 0, pend = 0, anul = 0, exc = 0, nExc = 0;
+    let imp = 0, pag = 0, por = 0, iu = 0, nu = 0, det = 0, dias = 0, nd = 0, pend = 0, anul = 0, exc = 0, nExc = 0, fac = 0, sf = 0, facImp = 0, sfImp = 0, sS = 0, sC = 0, nServ = 0, nComp = 0;
     const prov = new Set();
     for (const r of rows) {
       imp += r._imp; pag += r._pag; por += r._por; iu += r._iu; nu += r._u; det += r._det; pend += r._pend;
@@ -401,12 +406,14 @@ const ENGINE_CMP = {
       if (/^anulado/i.test(r.estadoPago)) anul++;
       if (r._s && r.pagado > r.importe + 0.005) { exc += r.pagado - r.importe; nExc++; }
       if (r.prov) prov.add(r.prov);
+      if (r.facEst === "Facturada") { fac++; facImp += r._imp; } else if (r.facEst === "Sin factura") { sf++; sfImp += r._imp; if (r.tipoOrd === "Servicio") sS++; else sC++; }
+      if (r.facEst === "Facturada" || r.facEst === "Sin factura") { if (r.tipoOrd === "Servicio") nServ++; else nComp++; }
     }
-    return { n: rows.length, imp: R2(imp), pag: R2(pag), por: R2(por), avance: pct0(pag, imp), iu: R2(iu), nu, det: R2(det), diasProm: nd ? dias / nd : null, pend, anul, exc: R2(exc), nExc, provN: prov.size };
+    return { fac, sf, facImp: R2(facImp), sfImp: R2(sfImp), pFac: pct0(fac, fac + sf), sS, sC, nServ, nComp, n: rows.length, imp: R2(imp), pag: R2(pag), por: R2(por), avance: pct0(pag, imp), iu: R2(iu), nu, det: R2(det), diasProm: nd ? dias / nd : null, pend, anul, exc: R2(exc), nExc, provN: prov.size };
   },
   calc(v, filas) {
     return calcComun(this, v, filas, (v) => ({
-      estadosPago: () => porDim(v, "estadoPago", "imp"), motivos: () => porDim(v, "motivo", "imp"), proveedores: () => porDim(v, "prov", "imp"), ccs: () => porDim(v, "cc", "imp"), formas: () => porDim(v, "formaPago", "imp"),
+      estadosPago: () => porDim(v, "estadoPago", "imp"), motivos: () => porDim(v, "motivo", "imp"), proveedores: () => porDim(v, "prov", "imp"), ccs: () => porDim(v, "cc", "imp"), facturas: () => porDim(v, "facEst", "n"), factTipo: () => porDim(v, "tipoOrd", "n"), formas: () => porDim(v, "formaPago", "imp"),
     }));
   },
   drillMini: (k) => [["Órdenes", fmt(k.n)], ["Comprometido (S/)", fmt(k.imp)], ["Pagado (S/)", fmt(k.pag)], ["Por pagar (S/)", fmt(k.por)], ["% pagado", pctOpt(k.avance)], ["Con saldo", fmt(k.pend)], ["En USD ($)", fmt(k.iu)], ["Días de atención", fmtD(k.diasProm)]],
@@ -424,13 +431,14 @@ const ENGINE_ENT = {
       r._pd = /^pendiente/i.test(r.estado) ? 1 : 0; r._ok = r.estado === "OK" ? 1 : 0;
       r._tot = r._an ? 0 : r.total || 0; r._vol = r._an ? 0 : r.cant || 0;
       r._rep = r.repro === "Sí" ? 1 : 0;
+      r.guia = r._an ? "Anulada" : !r.gr || /^\s*pdte?\s*$/i.test(r.gr) || r.gr === "0" ? "Sin guía" : "Con guía";
       r._nombre = `${r.obra || "Entrega"} · ${r.fecha ? fdia(r.fecha) : "sin fecha"}`;
       rellenarDims(r, DIMS_ENT);
     });
     return filas;
   },
   agg(rows) {
-    let tot = 0, vol = 0, ok = 0, pd = 0, an = 0, ret = 0, nr = 0, rep = 0, dest = 0, pt = 0, ptn = 0;
+    let tot = 0, vol = 0, ok = 0, pd = 0, an = 0, ret = 0, nr = 0, rep = 0, dest = 0, pt = 0, ptn = 0, gCon = 0, gSin = 0, gSinTot = 0;
     const obras = new Set();
     for (const r of rows) {
       tot += r._tot; vol += r._vol; ok += r._ok; pd += r._pd; an += r._an; rep += r._rep;
@@ -438,13 +446,14 @@ const ENGINE_ENT = {
       if (r.punt === "A destiempo") dest++;
       if (r.punt === "A destiempo" || r.punt === "A tiempo") pt++;
       if (r.obra) obras.add(r.obra);
+      if (r.guia === "Con guía") gCon++; else if (r.guia === "Sin guía") { gSin++; gSinTot += r._tot; }
     }
     const n = rows.length, val = n - an;
-    return { n, tot: R2(tot), vol: R2(vol), cprom: val ? tot / val : null, ok, pd, an, pOk: pct0(ok, n), pPd: pct0(pd, n), pAn: pct0(an, n), retraso: nr ? ret / nr : null, rep, pRep: pct0(rep, n), dest, pDest: pct0(dest, pt), obrasN: obras.size };
+    return { gCon, gSin, gSinTot: R2(gSinTot), pGuia: pct0(gCon, gCon + gSin), n, tot: R2(tot), vol: R2(vol), cprom: val ? tot / val : null, ok, pd, an, pOk: pct0(ok, n), pPd: pct0(pd, n), pAn: pct0(an, n), retraso: nr ? ret / nr : null, rep, pRep: pct0(rep, n), dest, pDest: pct0(dest, pt), obrasN: obras.size };
   },
   calc(v, filas) {
     return calcComun(this, v, filas, (v) => ({
-      estados: () => porDim(v, "estado", "n"), materiales: () => porDim(v, "material", "vol"), puntuales: () => porDim(v, "punt", "n"), obras: () => porDim(v, "obra", "vol"), jefes: () => porDim(v, "jefe", "n"), provs: () => porDim(v, "prov", "tot"),
+      estados: () => porDim(v, "estado", "n"), materiales: () => porDim(v, "material", "vol"), puntuales: () => porDim(v, "punt", "n"), obras: () => porDim(v, "obra", "vol"), jefes: () => porDim(v, "jefe", "n"), guias: () => porDim(v, "guia", "n"), guiaProv: () => porDim(v, "prov", "gSin").filter((x) => x.gSin > 0), provs: () => porDim(v, "prov", "tot"),
     }));
   },
   drillMini: (k) => [["Entregas", fmt(k.n)], ["Volumen entregado", fmt(k.vol, 1)], ["Costo (S/)", fmt(k.tot, 0)], ["Costo por viaje (S/)", fmt(k.cprom, 0)], ["Pendientes", pctOpt(k.pPd)], ["OK", pctOpt(k.pOk)], ["Retraso prom. (pend.)", fmtD(k.retraso)], ["Reprogramadas", fmt(k.rep)]],
@@ -983,6 +992,12 @@ const CHARTLIB = {
   cmpEstado: { size: "donut", focus: true, title: "Compras por estado de pago", sub: "Monto comprometido (S/)",
     info: { what: "Qué parte del dinero está pagada, en pago parcial, por pagar o pagada en exceso.", how: "Suma de Importe por Estado_Pago. " + INFO_USD, tip: "Clic en un estado para filtrar el tablero." },
     build: (d, t) => donut(d, t, { list: d.estadosPago, key: "imp", name: "Comprometido", dim: "estadoPago", fmtV: fS, legendFmt: fSc, condFn: condDim("estadoPago"), colorFn: estadoPagoColor(t), extra: (x) => [`${fOrd(x.n)} · por pagar ${fS(x.por)}`], center: () => ({ title: fSc(d.k.imp), sub: "comprometido" }), cols: [["Órdenes", "n", fmt], ["Comprometido S/", "imp", f0], ["Por pagar S/", "por", f0]] }) },
+  cmpFactura: { size: "donut", focus: true, title: "Órdenes con y sin factura", sub: "Servicios y compras juntos",
+    info: { what: "Cuántas órdenes ya tienen factura registrada en contabilidad y cuántas todavía no.", how: "Sale de Estado_Factura: «En Contabilidad» = facturada, «Falta Factura» = sin factura, «OS-OC Anulado» = anulada.", tip: "Clic en un estado para filtrar el tablero." },
+    build: (d, t) => donut(d, t, { list: d.facturas, key: "n", name: "Órdenes", dim: "facEst", fmtV: fOrd, condFn: condDim("facEst"), colorFn: (x) => (x.label === "Facturada" ? cVer(t) : x.label === "Sin factura" ? cRoj(t) : t.neutral), extra: (x) => [`Comprometido ${fS(x.imp)}`], center: () => ({ title: fP1(d.k.pFac), sub: "facturadas" }), cols: [["Órdenes", "n", fmt], ["Comprometido S/", "imp", f0]] }) },
+  cmpFactTipo: { size: "md", focus: true, title: "Facturadas vs sin factura por tipo", sub: "Servicios y compras (n.º de órdenes)",
+    info: { what: "Para servicios y para compras: cuántas órdenes tienen factura y cuántas no.", how: "Tipo = Servicio si el Motivo dice servicio; el resto se cuenta como Compra. Las anuladas no se incluyen.", tip: "Clic en una barra para filtrar por tipo." },
+    build: (d, t) => grouped(d, t, { list: d.factTipo, dim: "tipoOrd", series: [{ name: "Facturadas", key: "fac", color: cVer(t) }, { name: "Sin factura", key: "sf", color: cRoj(t) }], stacked: true, fmtV: fmt, axisFmt: (v) => fmtC(v), colName: "Tipo", condFn: condDim("tipoOrd"), extra: (x) => [`${fmt(x.sf)} sin factura · S/ ${fmt(x.sfImp, 0)} por facturar`], cols: [["Facturadas", "fac", fmt], ["Sin factura", "sf", fmt], ["Monto sin facturar S/", "sfImp", f0]] }) },
   cmpMotivo: { size: "donut", focus: true, title: "Compras por motivo", sub: "Locales vs servicios (S/)",
     info: { what: "Cómo se reparte el gasto entre los motivos de la orden (por ejemplo Locale y Servicio).", how: "Suma de Importe por Motivo. " + INFO_USD, tip: "Clic en un motivo para filtrar." },
     build: (d, t) => donut(d, t, { list: d.motivos, key: "imp", name: "Comprometido", dim: "motivo", fmtV: fS, legendFmt: fSc, condFn: condDim("motivo"), extra: extraCmp, center: () => ({ title: fmt(d.k.n), sub: "órdenes" }), cols: colsCmp }) },
@@ -1011,6 +1026,12 @@ const CHARTLIB = {
   entMaterial: { size: "md", focus: true, title: "Volumen entregado por material", sub: "Suma de M3 / CANTIDAD / GL",
     info: { what: "Cuánto se entregó de cada tipo de material.", how: "Suma de M3 / CANTIDAD / GL por TIPO DE MATERIAL. Las unidades pueden variar entre materiales (m³, unidades, galones): compara dentro de cada material.", tip: "Clic en una barra para filtrar por material." },
     build: (d, t) => ranking(d, t, { list: sinVal(d.materiales), dim: "material", key: "vol", name: "Volumen", fmtV: f1, endFmt: (v) => fmt(v, 0), axisFmt: (v) => fmtC(v), color: cTie(t), colName: "Material", condFn: condDim("material"), top: 10, extra: extraEnt, cols: colsEnt }) },
+  entGuia: { size: "donut", focus: true, title: "Entregas con y sin guía", sub: "Guía de remisión (G/R)",
+    info: { what: "Cuántas entregas tienen guía de remisión y cuántas no.", how: "Sin guía = la columna G/R está vacía o dice PDT/PDTE (pendiente). Las anuladas se muestran aparte.", tip: "Clic para filtrar." },
+    build: (d, t) => donut(d, t, { list: d.guias, key: "n", name: "Entregas", dim: "guia", fmtV: fEnt, condFn: condDim("guia"), colorFn: (x) => (x.label === "Con guía" ? cVer(t) : x.label === "Sin guía" ? cRoj(t) : t.neutral), extra: (x) => [`Costo ${fS(x.tot)}`], center: () => ({ title: fP1(d.k.pGuia), sub: "con guía" }), cols: [["Entregas", "n", fmt], ["Costo S/", "tot", f0]] }) },
+  entGuiaProv: { size: "md", focus: true, title: "Entregas sin guía por proveedor", sub: "Top 10 · n.º de entregas",
+    info: { what: "Qué proveedores tienen más entregas sin guía de remisión.", how: "Conteo de entregas con G/R vacía o pendiente, por proveedor / concretera.", tip: "Clic en una barra para filtrar por proveedor." },
+    build: (d, t) => ranking(d, t, { list: d.guiaProv, dim: "prov", key: "gSin", name: "Sin guía", fmtV: fEnt, endFmt: (v) => fmt(v, 0), axisFmt: (v) => fmtC(v), color: cRoj(t), colName: "Proveedor", condFn: condDim("prov"), top: 10, extra: (x) => [`${fEnt(x.n)} · costo sin guía ${fS(x.gSinTot)}`], cols: [["Sin guía", "gSin", fmt], ["Entregas", "n", fmt], ["Costo sin guía S/", "gSinTot", f0]], emptyMsg: "Todas las entregas en vista tienen guía." }) },
   entPunt: { size: "donut", focus: true, title: "Puntualidad de las entregas", sub: "A tiempo vs a destiempo",
     info: { what: "Qué parte de las entregas se pidió a tiempo.", how: "Sale de OBSERVACIONES: «A TIEMPO» o «EL MISMO DIA» = a tiempo; «DESTIEMPO» o «REQUERIMIENTO A DESTIEMPO» = a destiempo. Lo demás queda sin dato.", tip: "Clic para filtrar." },
     build: (d, t) => donut(d, t, { list: d.puntuales, key: "n", name: "Entregas", dim: "punt", fmtV: fEnt, condFn: condDim("punt"), colorFn: (x) => (x.label === "A tiempo" ? cVer(t) : x.label === "A destiempo" ? cRoj(t) : t.neutral), extra: (x) => [`Costo ${fS(x.tot)}`], center: () => ({ title: fP1(d.k.pDest), sub: "a destiempo" }), cols: [["Entregas", "n", fmt], ["Costo S/", "tot", f0]] }) },
@@ -1063,7 +1084,7 @@ const TLIB = {
   tCmpDetalle: { title: "Compras y pagos", sub: "Tabla 1 · una fila por orden · busca por número, proveedor, centro de costo o glosa",
     info: { what: "Cada orden con su importe, pago y estado de pago.", how: "Respeta todos los filtros. Importe, pagado y por pagar tal como figuran en el Excel (en la moneda de la fila)." },
     table: () => ({ src: state.vista, cols: [{ t: "Número", get: (r) => r.numero }, { t: "Fecha", get: (r) => r.fecha, f: fF }, { t: "Proveedor", get: (r) => r.prov }, { t: "Centro de costo", get: (r) => r.cc }, { t: "Glosa", get: (r) => r.glosa }, { t: "Mon.", get: (r) => r.moneda },
-      vS((r) => r.importe, "Importe", 2), vS((r) => r.pagado, "Monto pagado", 2), vS((r) => r.porPagar, "Por pagar", 2), { t: "Estado de pago", get: (r) => r.estadoPago }, { t: "Forma de pago", get: (r) => r.formaPago }, { t: "Motivo", get: (r) => r.motivo }],
+      vS((r) => r.importe, "Importe", 2), vS((r) => r.pagado, "Monto pagado", 2), vS((r) => r.porPagar, "Por pagar", 2), { t: "Estado de pago", get: (r) => r.estadoPago }, { t: "Facturación", get: (r) => r.facEst }, { t: "Tipo", get: (r) => r.tipoOrd }, { t: "Forma de pago", get: (r) => r.formaPago }, { t: "Motivo", get: (r) => r.motivo }],
       condFn: condFila, searchable: true, pageSize: CONFIG.PAGE_SIZE, defaultSort: { col: 1, dir: "desc" } }) },
   tCmpProv: { title: "Resumen por proveedor y centro de costo", sub: "Tabla 2 · compras, pagado, saldo y % de pago",
     info: { what: "Cuánto se compró, pagó y debe por proveedor en cada centro de costo.", how: "Una fila por proveedor + centro de costo, en soles (sin filas en $). % pago = pagado ÷ comprometido." },
@@ -1072,7 +1093,7 @@ const TLIB = {
   tEntDetalle: { title: "Control de entregas a obra", sub: "Tabla 3 · PLUZ y Proyectos juntas · busca por obra, jefe o proveedor",
     info: { what: "Cada entrega a obra con su estado y los días de retraso.", how: "Respeta todos los filtros. Transcurrido = días de retraso que trae el Excel (solo en pendientes)." },
     table: () => ({ src: state.vista, cols: [{ t: "Origen", get: (r) => r.origen }, { t: "Semana", get: (r) => r.semana }, { t: "Mes", get: (r) => r.mes }, { t: "Fecha de vaciado", get: (r) => r.fecha, f: fF }, { t: "Material", get: (r) => r.material }, { t: "Obra", get: (r) => r.obra },
-      { t: "Jefe de cuadrilla", get: (r) => r.jefe }, { t: "Dirección", get: (r) => r.direccion }, { t: "Proveedor", get: (r) => r.prov }, vS((r) => r.cant, "Cantidad", 1), vS((r) => r.total, "Total S/", 2), { t: "Estado", get: (r) => r.estado }, vS((r) => r.trans, "Retraso (d)"), { t: "OC", get: (r) => r.oc }, { t: "Puntualidad", get: (r) => r.punt }],
+      { t: "Jefe de cuadrilla", get: (r) => r.jefe }, { t: "Dirección", get: (r) => r.direccion }, { t: "Proveedor", get: (r) => r.prov }, vS((r) => r.cant, "Cantidad", 1), vS((r) => r.total, "Total S/", 2), { t: "Estado", get: (r) => r.estado }, vS((r) => r.trans, "Retraso (d)"), { t: "OC", get: (r) => r.oc }, { t: "Puntualidad", get: (r) => r.punt }, { t: "G/R", get: (r) => r.gr }, { t: "Guía", get: (r) => r.guia }],
       condFn: condFila, searchable: true, pageSize: CONFIG.PAGE_SIZE, defaultSort: { col: 3, dir: "desc" } }) },
   tEntProv: { title: "Resumen por proveedor", sub: "Tabla 4 · entregas, volumen, costo y pendientes por proveedor / concretera",
     info: { what: "Cómo le va a cada proveedor en las entregas a obra.", how: "Una fila por proveedor / concretera. Costo y volumen sin las anuladas. Las entregas se cruzan con compras por la columna OC dentro del Excel, no entre tableros." },
@@ -1099,6 +1120,22 @@ const KLIB = {
     sub: (k) => `<b>${fmt(k.pend)}</b> órdenes con saldo por pagar`, info: { what: "Cuánto falta pagar a los proveedores.", how: "Suma de Monto_Por_Pagar. Las órdenes con saldo son las de estado Por Pagar o Pago Parcial. " + INFO_USD } },
   cmpDias: { label: "Días de atención de facturas", icon: "fa-calendar-check", slot: 1, val: (k) => k.diasProm, f: (v) => (v == null ? "—" : fmt(v, 1)), unit: "días", delta: "pct", better: "down",
     sub: (k) => `Detracciones <b>${fS(k.det)}</b> · ${fmt(k.nExc)} pagos en exceso`, info: { what: "Cuántos días tarda en registrarse la factura desde la orden.", how: "Promedio de (Fecha_Registro − Fecha). Detracciones = suma de Detrac_Importe_Soles_Fac. Pagos en exceso = pagado mayor al importe." } },
+  cmpFac: { dnote: "mes en curso", label: "Órdenes facturadas", icon: "fa-file-circle-check", slot: 2, val: (k) => k.fac, f: fmt, unit: "", delta: "pct", better: "up", bar: (k) => k.pFac || 0,
+    sub: (k) => `<b>${fP1(k.pFac)}</b> del total · <b>${fSc(k.facImp)}</b> facturado`, info: { what: "Órdenes que ya tienen su factura en contabilidad.", how: "Conteo de órdenes con Estado_Factura «En Contabilidad». No incluye anuladas." } },
+  cmpSinFac: { dnote: "mes en curso", label: "Órdenes sin factura", icon: "fa-file-circle-xmark", slot: 4, val: (k) => k.sf, f: fmt, unit: "", delta: "pct", better: "down",
+    sub: (k) => `<b>${fSc(k.sfImp)}</b> por facturar`, info: { what: "Órdenes a las que todavía les falta la factura.", how: "Conteo de órdenes con Estado_Factura «Falta Factura». El monto es el Importe en soles." } },
+  cmpSinFacServ: { dnote: "mes en curso", label: "Servicios sin factura", icon: "fa-handshake-angle", slot: 1, val: (k) => k.sS, f: fmt, unit: "", delta: "pct", better: "down", bar: (k) => (k.nServ ? (k.sS / k.nServ) * 100 : 0),
+    sub: (k) => `<b>${fP1(pct0(k.sS, k.nServ))}</b> de <b>${fmt(k.nServ)}</b> servicios`, info: { what: "Órdenes de servicio sin factura.", how: "Motivo = Servicio y Estado_Factura «Falta Factura»." } },
+  cmpSinFacComp: { dnote: "mes en curso", label: "Compras sin factura", icon: "fa-cart-shopping", slot: 3, val: (k) => k.sC, f: fmt, unit: "", delta: "pct", better: "down", bar: (k) => (k.nComp ? (k.sC / k.nComp) * 100 : 0),
+    sub: (k) => `<b>${fP1(pct0(k.sC, k.nComp))}</b> de <b>${fmt(k.nComp)}</b> compras`, info: { what: "Órdenes de compra (no servicio) sin factura.", how: "Motivo distinto de Servicio y Estado_Factura «Falta Factura»." } },
+  entGuia: { dnote: "mes en curso", label: "Entregas con guía", icon: "fa-clipboard-check", slot: 2, val: (k) => k.gCon, f: fmt, unit: "", delta: "pct", better: "up", bar: (k) => k.pGuia || 0,
+    sub: (k) => `<b>${fP1(k.pGuia)}</b> de las entregas tienen guía de remisión`, info: { what: "Entregas que ya tienen guía de remisión.", how: "G/R con número. Se excluyen las anuladas." } },
+  entSinGuia: { dnote: "mes en curso", label: "Entregas sin guía", icon: "fa-file-circle-xmark", slot: 4, val: (k) => k.gSin, f: fmt, unit: "", delta: "pct", better: "down",
+    sub: (k) => `Costo sin guía <b>${fSc(k.gSinTot)}</b>`, info: { what: "Entregas a las que falta la guía de remisión.", how: "G/R vacía o con PDT/PDTE. Se excluyen las anuladas." } },
+  entPend: { dnote: "mes en curso", label: "Entregas pendientes", icon: "fa-hourglass-half", slot: 1, val: (k) => k.pd, f: fmt, unit: "", delta: "pct", better: "down",
+    sub: (k) => `<b>${fP1(k.pPd)}</b> del total de entregas`, info: { what: "Entregas que siguen pendientes.", how: "Estado Pendiente (PDT y PDTE unificados)." } },
+  entObras: { label: "Obras atendidas", icon: "fa-helmet-safety", slot: 5, val: (k) => k.obrasN, f: fmt, unit: "", delta: "pct", better: "",
+    sub: (k) => `<b>${fmt(k.n)}</b> entregas en total`, info: { what: "Cuántas obras distintas recibieron entregas.", how: "Conteo de obras distintas en la vista." } },
   entVol: { dnote: "mes en curso", label: "Volumen total entregado", icon: "fa-cubes-stacked", slot: 0, val: (k) => k.vol, f: (v) => fmt(v, 0), unit: "m³ / cant.", delta: "pct", better: "",
     sub: (k) => `<b>${fP1(k.pPd)}</b> de las entregas siguen pendientes (<b>${fmt(k.pd)}</b>)`, info: { what: "Cuánto material se entregó a obra y qué parte sigue pendiente.", how: "Suma de M3 / CANTIDAD / GL (sin anuladas). Mezcla unidades distintas: para comparar, mira el gráfico por material." } },
   entCosto: { dnote: "mes en curso", label: "Costo total de entregas (S/)", icon: "fa-coins", slot: 3, val: (k) => k.tot, f: f0, unit: "S/", delta: "pct", better: "",
@@ -1126,6 +1163,7 @@ const HALL = {
     const P = top1(d.proveedores, "imp"); if (P) L.push({ icon: "fa-truck-field", tone: "brand", html: `<b>${esc(P.label)}</b> es el mayor proveedor: <b>${fS(P.imp)}</b> (${fP1(pct0(P.imp, k.imp))} del total).`, cond: condDim("prov")(P) });
     const S = top1(d.proveedores, "por"); if (S && S.por > 0) L.push({ icon: "fa-hourglass-half", tone: "warn", html: `Se le debe más a <b>${esc(S.label)}</b>: <b>${fS(S.por)}</b> por pagar (${fP1(pct0(S.por, k.por))} del saldo).`, cond: condDim("prov")(S) });
     const C = top1(d.ccs, "imp"); if (C) L.push({ icon: "fa-sitemap", tone: "brand", html: `El centro de costo con más gasto es <b>${esc(C.label)}</b>: <b>${fS(C.imp)}</b>.`, cond: condDim("cc")(C) });
+    if (k.sf) L.push({ icon: "fa-file-circle-xmark", tone: "warn", html: `<b>${fmt(k.sf)}</b> órdenes siguen sin factura (<b>${fS(k.sfImp)}</b>): <b>${fmt(k.sS)}</b> servicios y <b>${fmt(k.sC)}</b> compras.`, cond: [{ dim: "facEst", value: "Sin factura" }] });
     if (k.iu) L.push({ icon: "fa-dollar-sign", tone: "warn", html: `Hay <b>${fmt(k.nu)}</b> órdenes en dólares por <b>${fmt(k.iu)} $</b>: no están sumadas en los montos en soles.`, cond: [{ dim: "moneda", value: "$" }] });
     if (k.nExc) L.push({ icon: "fa-triangle-exclamation", tone: "warn", html: `<b>${fmt(k.nExc)}</b> órdenes tienen pagos mayores al importe (<b>${fS(k.exc)}</b> en exceso): conviene revisarlas.`, cond: [{ dim: "estadoPago", value: "Pagado en Exceso" }] });
     if (k.diasProm != null) L.push({ icon: "fa-calendar-check", tone: "brand", html: `Las facturas se registran en promedio <b>${fDia(k.diasProm)}</b> después de la orden.` });
@@ -1139,6 +1177,7 @@ const HALL = {
     const P = top1(d.provs, "tot"); if (P) L.push({ icon: "fa-truck-field", tone: "brand", html: `<b>${esc(P.label)}</b> concentra el mayor costo: <b>${fS(P.tot)}</b> en ${fEnt(P.n)}.`, cond: condDim("prov")(P) });
     const O = top1(d.obras, "vol"); if (O) L.push({ icon: "fa-helmet-safety", tone: "brand", html: `La obra con más volumen es <b>${esc(O.label)}</b>: <b>${fmt(O.vol, 0)}</b>.`, cond: condDim("obra")(O) });
     if (k.dest) L.push({ icon: "fa-triangle-exclamation", tone: "warn", html: `<b>${fmt(k.dest)}</b> entregas se pidieron a destiempo (<b>${fP1(k.pDest)}</b> de las que informan puntualidad).`, cond: [{ dim: "punt", value: "A destiempo" }] });
+    if (k.gSin) L.push({ icon: "fa-file-circle-xmark", tone: "warn", html: `<b>${fmt(k.gSin)}</b> entregas (<b>${fP1(pct0(k.gSin, k.gSin + k.gCon))}</b>) no tienen guía de remisión, por <b>${fS(k.gSinTot)}</b>.`, cond: [{ dim: "guia", value: "Sin guía" }] });
     if (k.rep) L.push({ icon: "fa-rotate", tone: "warn", html: `<b>${fmt(k.rep)}</b> entregas (${fP1(k.pRep)}) fueron reprogramadas.`, cond: [{ dim: "repro", value: "Sí" }] });
     if (k.an) L.push({ icon: "fa-ban", tone: "warn", html: `<b>${fmt(k.an)}</b> entregas fueron anuladas.`, cond: [{ dim: "estado", value: "Anulado" }] });
     return L;

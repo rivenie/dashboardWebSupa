@@ -670,3 +670,45 @@ body.no-data .filterbar, body.no-data .context, body.no-data #sections { display
     .shell { display: block; }
     .card { break-inside: avoid; box-shadow: none; }
 }
+
+/* =========================== DISEÑO VISTOSO (v2) =========================== */
+body {
+    background:
+        radial-gradient(900px 420px at 8% -6%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%),
+        radial-gradient(800px 380px at 100% 0%, color-mix(in srgb, var(--series-2) 12%, transparent), transparent 70%),
+        var(--bg);
+    background-attachment: fixed;
+}
+.topbar { border-bottom: 0; box-shadow: 0 1px 0 var(--line), 0 6px 24px -14px color-mix(in srgb, var(--brand) 55%, transparent); }
+.topbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--series-1), var(--series-2), var(--series-3), var(--series-7)); }
+
+/* Tarjetas KPI: color propio, degradado y brillo */
+.kpi-row { gap: 16px; margin-bottom: 18px; }
+.kpi {
+    padding: 16px 16px 13px 18px; border-radius: 16px;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)) 0%, var(--surface) 62%),
+        var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+    box-shadow: 0 1px 2px rgba(15, 30, 45, .06), 0 10px 22px -16px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.kpi::before { left: 0; top: 0; bottom: 0; width: 100%; height: 4px; border-radius: 16px 16px 0 0; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); opacity: 1; bottom: auto; }
+.kpi::after { content: ""; position: absolute; right: -28px; top: -28px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); pointer-events: none; transition: transform .5s var(--ease); }
+.kpi:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(15, 30, 45, .08), 0 18px 34px -16px color-mix(in srgb, var(--accent) 80%, transparent); }
+.kpi:hover::after { transform: scale(1.5); }
+.kpi-ico { width: 34px; height: 34px; border-radius: 11px; font-size: .92rem; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000)); box-shadow: 0 6px 12px -6px var(--accent); }
+.kpi-head h3 { font-size: .82rem; font-weight: 650; color: var(--ink); }
+.kpi-val { font-size: clamp(1.5rem, 2.1vw, 2.05rem); font-weight: 800; color: color-mix(in srgb, var(--accent) 40%, var(--ink)); }
+.kpi-bar { height: 8px; background: color-mix(in srgb, var(--accent) 14%, var(--surface-3)); }
+.kpi-bar > i { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); }
+
+/* Tarjetas de gráficos y tablas */
+.card { border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 30, 45, .05), 0 8px 24px -18px rgba(15, 30, 45, .35); }
+.card:not(.kpi):hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15, 30, 45, .06), 0 16px 32px -18px color-mix(in srgb, var(--brand) 55%, transparent); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.card:not(.kpi) > .card-head { border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); margin-bottom: 6px; padding-bottom: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, transparent), transparent); border-radius: 16px 16px 0 0; }
+.card-titles h3 { font-weight: 700; letter-spacing: -.01em; }
+.tbl thead th { background: color-mix(in srgb, var(--brand) 9%, var(--surface-2)); color: var(--ink); }
+.tbl tbody tr { transition: background .15s var(--ease); }
+.tbl tbody tr:hover td { background: color-mix(in srgb, var(--brand) 8%, transparent); }
+@media (max-width: 1280px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .kpi, .kpi::after, .card { transition: none !important; } }
